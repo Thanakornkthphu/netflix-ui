@@ -6,8 +6,8 @@ export const IconSpinner = styled(IconSpinnerSvg)`
     animation-duration: 1000ms;
     animation-iteration-count: infinite;
     animation-timing-function: linear;
-    width: 65px;
-    height: 65px;
+    width: ${props => props.width ? props.width : '65px'};
+    height: ${props => props.height ? props.height : '65px'};
 
     circle {
         stroke: #e2e8ed;

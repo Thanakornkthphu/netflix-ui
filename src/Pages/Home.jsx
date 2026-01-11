@@ -128,15 +128,16 @@ const HeroSection = styled(Stack)(({ theme, backgroundImg }) => ({
   backgroundPosition: "center",
   backgroundImage: `linear-gradient(180deg, hsla(0, 0%, 8%, 0) 0, hsla(0, 0%, 8%, .15) 15%, hsla(0, 0%, 8%, .35) 29%, hsla(0, 0%, 8%, .58) 44%, ${COLORS.background}), url(${backgroundImg})`,
   overflowX: "hidden",
-  [theme.breakpoints.up("md")]: { backgroundPosition: "bottom" },
-  // [theme.breakpoints.up("sm")]: { minHeight: "700px" },
-  // [theme.breakpoints.up("lg")]: { minHeight: "700px" },
+  [theme.breakpoints.up("sm")]: { minHeight: "550px" },
+  [theme.breakpoints.up("md")]: { minHeight: "700px" },
+  [theme.breakpoints.up("xl")]: { minHeight: "900px" },
 }))
 
 const HeroContent = styled(Stack)(({ theme }) => ({
   padding: "80px 16px 30px",
-  [theme.breakpoints.up("sm")]: { padding: "90px 40px 30px" },
-  [theme.breakpoints.up("md")]: { padding: "100px 60px 30px" },
+  [theme.breakpoints.up("sm")]: { padding: "100px 40px 30px" },
+  [theme.breakpoints.up("md")]: { padding: "200px 60px 30px" },
+  [theme.breakpoints.up("xl")]: { padding: "200px 60px 200px" }
 }))
 
 const HeroText = styled(Typography)(({ theme, variant }) => ({

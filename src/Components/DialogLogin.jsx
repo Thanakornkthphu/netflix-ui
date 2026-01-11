@@ -105,7 +105,7 @@ const DialogLogin = () => {
         >
           {isLoading ? (
             <Stack sx={styles.spinnerContainer}>
-              <IconSpinner sx={{ height: "45px" }} />
+              <IconSpinner width={"30px"} height={"30px"}/>
             </Stack>
           ) : (
             <Typography color={COLORS.text}>Sign In</Typography>
@@ -157,7 +157,7 @@ const styles = {
     color: COLORS.text,
   },
   signupActions: {
-    justifyContent: "flex-start",
+    justifyContent: "center",
     padding: {
       xs: "12px 24px 24px",
       sm: "14px 48px 28px",
@@ -178,7 +178,7 @@ const styles = {
 // Styled Components
 const DialogContainer = styled(Stack)(({ theme }) => ({
   background: "rgba(0, 0, 0, 0.758)",
-  margin: "auto",
+  margin: "200px auto",
   borderRadius: "4px",
   width: "100%",
   maxWidth: "100%",
@@ -202,7 +202,7 @@ const SubmitButton = styled(Button)(({ theme }) => ({
   height: "40px",
   "&:hover": { background: COLORS.primary, boxShadow: "none" },
   "&:disabled": {
-    background: "rgba(255, 255, 255, 0.5)",
+    background: COLORS.disabledButton,
     cursor: "not-allowed",
   },
   [theme.breakpoints.up("sm")]: { height: "42px" },

@@ -16,11 +16,13 @@ import { firebaseAuth } from "../Utils/firebase-config"
 import { pages } from "../Routers/path"
 import { getAuthErrorMessage } from "../Utils/authErrors"
 import { COLORS } from "../Utils/constants"
+import { IconSpinner } from "./core/element/IconSpinner"
 
 const DialogResetPassword = () => {
   const [email, setEmail] = useState("")
   const [error, setError] = useState("")
   const [isSuccess, setIsSuccess] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const navigate = useNavigate()
 
@@ -32,6 +34,7 @@ const DialogResetPassword = () => {
   const handleResetPassword = useCallback(async () => {
     setError("")
     setIsSuccess(false)
+    setIsLoading(true)
 
     try {
       await sendPasswordResetEmail(firebaseAuth, email)
@@ -39,6 +42,8 @@ const DialogResetPassword = () => {
     } catch (err) {
       setError(getAuthErrorMessage(err))
       console.error("Reset password error:", err.message)
+    } finally {
+      setIsLoading(false)
     }
   }, [email])
 
@@ -47,6 +52,16 @@ const DialogResetPassword = () => {
   }, [navigate])
 
   const handleSubmit = isSuccess ? handleGoToLogin : handleResetPassword
+
+  const handleKeyUp = useCallback(
+    (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault()
+        handleResetPassword()
+      }
+    },
+    [handleResetPassword]
+  )
 
   return (
     <DialogContainer>
@@ -60,6 +75,7 @@ const DialogResetPassword = () => {
             type="email"
             value={email}
             onChange={handleInputChange}
+            onKeyUp={handleKeyUp}
             autoComplete="email"
           />
         </DialogContentText>
@@ -74,8 +90,14 @@ const DialogResetPassword = () => {
       </DialogContent>
 
       <DialogActions sx={styles.actions}>
-        <SubmitButton onClick={handleSubmit} variant="contained">
-          {isSuccess ? "Go to Login" : "Reset"}
+        <SubmitButton onClick={handleSubmit} disabled={isLoading} variant="contained">
+          {isLoading ? (
+            <Stack sx={styles.spinnerContainer}>
+              <IconSpinner width={"30px"} height={"30px"}/>
+            </Stack>
+          ) : (
+            isSuccess ? "Go to Login" : "Reset"
+          )}
         </SubmitButton>
       </DialogActions>
     </DialogContainer>
@@ -102,7 +124,7 @@ const styles = {
 // Styled Components
 const DialogContainer = styled(Stack)(({ theme }) => ({
   background: "rgba(0, 0, 0, 0.758)",
-  margin: "auto",
+  margin: "200px auto",
   borderRadius: "4px",
   width: "100%",
   maxWidth: "100%",
@@ -127,6 +149,10 @@ const SubmitButton = styled(Button)(({ theme }) => ({
   height: "40px",
   [theme.breakpoints.up("sm")]: { width: "11rem", height: "42px" },
   [theme.breakpoints.up("md")]: { width: "12rem", height: "45px" },
+  "&:disabled": {
+    background: COLORS.disabledButton,
+    cursor: "not-allowed",
+  },
 }))
 
 const ErrorMessage = styled(DialogContentText)(({ theme }) => ({

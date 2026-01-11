@@ -7,7 +7,9 @@ import {
   DialogContentText,
   DialogTitle,
   Slide,
+  Stack,
   TextField,
+  Typography,
   styled,
 } from "@mui/material"
 import { createUserWithEmailAndPassword } from "firebase/auth"
@@ -17,6 +19,7 @@ import { firebaseAuth } from "../Utils/firebase-config"
 import { pages } from "../Routers/path"
 import { getAuthErrorMessage } from "../Utils/authErrors"
 import { COLORS } from "../Utils/constants"
+import { IconSpinner } from "./core/element/IconSpinner"
 
 const Transition = forwardRef((props, ref) => (
   <Slide direction="up" ref={ref} {...props} />
@@ -26,7 +29,8 @@ const DialogSignUp = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [formData, setFormData] = useState({ email: "", password: "" })
   const [error, setError] = useState("")
-
+  const [isLoading, setIsLoading] = useState(false)
+  
   const navigate = useNavigate()
 
   const handleOpen = useCallback(() => {
@@ -47,6 +51,7 @@ const DialogSignUp = () => {
 
   const handleCreateAccount = useCallback(async () => {
     setError("")
+    setIsLoading(true)
 
     try {
       const { email, password } = formData
@@ -63,6 +68,8 @@ const DialogSignUp = () => {
     } catch (err) {
       setError(getAuthErrorMessage(err))
       console.error("Sign up error:", err.message)
+    } finally {
+      setIsLoading(false)
     }
   }, [formData, navigate])
 
@@ -118,9 +125,27 @@ const DialogSignUp = () => {
         </DialogContent>
 
         <DialogActions sx={styles.actions}>
-          <SubmitButton onClick={handleCreateAccount} variant="contained">
-            Create
+          <SubmitButton 
+            onClick={handleCreateAccount} 
+            disabled={isLoading} 
+            variant="contained"
+          >
+            {isLoading ? (
+              <Stack sx={styles.spinnerContainer}>
+                <IconSpinner width={"30px"} height={"30px"} />
+              </Stack>
+            ) : (
+              <Typography color={COLORS.text}>Create Account</Typography>
+            )}
           </SubmitButton>
+          <Stack flexDirection={"row"} gap={"5px"}>
+            <Typography sx={{ ...styles.linkText, textAlign: "center" }}>
+                have an account?
+            </Typography>
+            <Typography sx={{ ...styles.linkText, cursor: "pointer", textDecoration: "underline" }} fontWeight={600} onClick={() => navigate(pages.login)}>
+              Sign in
+            </Typography>
+          </Stack>
         </DialogActions>
       </StyledDialog>
     </>
@@ -140,7 +165,14 @@ const styles = {
   },
   actions: {
     justifyContent: "center",
+    flexDirection: "column",
+    gap: "20px",
     padding: { xs: "20px 24px", sm: "24px 48px", md: "30px 68px" },
+  },
+  linkText: {
+    fontSize: "18px",
+    color: 'white',
+    textAlign: "center",
   },
 }
 
@@ -179,19 +211,21 @@ const StyledInput = styled(TextField)(({ theme }) => ({
   borderRadius: "4px",
   width: "100%",
   "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-  [theme.breakpoints.up("sm")]: { width: "20rem" },
-  [theme.breakpoints.up("md")]: { width: "25rem" },
 }))
 
 const SubmitButton = styled(Button)(({ theme }) => ({
   background: COLORS.primary,
   fontWeight: 500,
   boxShadow: "none",
+  width: "100%",
   "&:hover": { background: COLORS.primaryHover, boxShadow: "none" },
-  width: "10rem",
+  "&:disabled": {
+    background: COLORS.disabledButton,
+    cursor: "not-allowed",
+  },
   height: "40px",
-  [theme.breakpoints.up("sm")]: { width: "11rem", height: "42px" },
-  [theme.breakpoints.up("md")]: { width: "12rem", height: "45px" },
+  [theme.breakpoints.up("sm")]: { height: "42px" },
+  [theme.breakpoints.up("md")]: { height: "45px" },
 }))
 
 const ErrorMessage = styled(DialogContentText)(({ theme }) => ({

@@ -26,6 +26,7 @@ export const COLORS = {
   success: "#46d369",
   border: "rgba(255, 255, 255, 0.1)",
   overlay: "rgba(0, 0, 0, 0.85)",
+  disabledButton: "rgba(255, 255, 255, 0.5)",
 }
 
 // Common Styles

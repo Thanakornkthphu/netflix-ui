@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react"
 import { Avatar, Stack, styled } from "@mui/material"
 import { useNavigate } from "react-router-dom"
-import { signOut } from "firebase/auth"
+import { signOut, onAuthStateChanged } from "firebase/auth"
 import { FaPowerOff } from "react-icons/fa"
 
 import { firebaseAuth } from "../Utils/firebase-config"
@@ -11,11 +11,18 @@ import { COLORS, NAVBAR_HEIGHT, Z_INDEX, SPACING } from "../Utils/constants"
 import Logo from "../Assets/logo-netflix.png"
 
 const SCROLL_THRESHOLD = 50
-const currentUser = JSON.parse(localStorage.getItem("user"))
 
 const Navbar = () => {
   const navigate = useNavigate()
   const [isScrolled, setIsScrolled] = useState(false)
+  const [currentUser, setCurrentUser] = useState(null)
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
+      setCurrentUser(user)
+    })
+    return () => unsubscribe()
+  }, [])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -48,10 +55,11 @@ const Navbar = () => {
 
       <ButtonUser>
         <Avatar
-          alt={`${currentUser.email?.toUpperCase()}`}
           src="/static/images/avatar/2.jpg"
           sx={{ width: "30px", height: "30px" }}
-        />
+        >
+          {currentUser?.email?.toUpperCase().charAt(0) || ''}
+        </Avatar>
         <SignOutButton onClick={handleSignOut} aria-label="Sign out">
           <FaPowerOff />
         </SignOutButton>
